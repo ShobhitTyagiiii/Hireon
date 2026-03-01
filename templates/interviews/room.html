@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block title %}{{ interview.get_company_name }} Interview — Hireon{% endblock %}
+{% block content %}
+<div class="flex flex-col h-screen bg-ink grid-bg">
+    <!-- Top Bar -->
+    <div class="flex-shrink-0 bg-ink-light border-b border-white/5 px-6 py-4">
+        <div class="flex items-center justify-between max-w-5xl mx-auto">
+            <!-- Interview Info -->
+            <div class="flex items-center gap-4">
+                <a href="{% url 'dashboard' %}" class="text-slate hover:text-white transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+                </a>
+                <div class="w-px h-6 bg-white/10"></div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-2 h-2 bg-emerald rounded-full animate-pulse"></div>
+                        <p class="font-bold text-white">{{ interview.get_company_name }} — {{ interview.job_role }}</p>
+                    </div>
+                    <p class="text-xs text-slate">{{ interview.get_hiring_stage_display }} · {{ interview.get_difficulty_display }}</p>
+                </div>
+            </div>
+            
+            <!-- Progress -->
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-3">
+                    <p class="text-sm text-slate">Progress</p>
+                    <div class="w-40 h-2 bg-white/10 rounded-full overflow-hidden">
+                        <div id="progress-bar" class="h-full bg-gradient-to-r from-violet to-violet-light rounded-full transition-all duration-700" style="width: {{ progress }}%"></div>
+                    </div>
+                    <span id="progress-text" class="text-sm text-slate font-mono">Q{{ interview.current_question_index }}/{{ interview.total_questions }}</span>
+                </div>
+                <a href="{% url 'abandon_interview' interview.pk %}" 
+                   onclick="return confirm('Are you sure you want to end this interview?')"
+                   class="text-slate hover:text-rose transition-colors text-sm">
+                    End
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Chat Area -->
+    <div class="flex-1 overflow-y-auto" id="chat-container">
+        <div class="max-w-4xl mx-auto px-6 py-6 space-y-4" id="messages-list">
+            {% for message in messages %}
+            {% if message.role == 'ai' %}
+            <div class="flex gap-4 fade-in-up">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet to-violet-dark flex items-center justify-center flex-shrink-0 mt-1 glow-sm">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/></svg>
+                </div>
+                <div class="flex-1">
+                    <p class="text-xs text-violet-light mb-2 font-medium">{{ interview.get_company_name }} Interviewer</p>
+                    <div class="glass rounded-2xl rounded-tl-sm p-5 max-w-3xl">
+                        <p class="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{{ message.content }}</p>
+                    </div>
+                </div>
+            </div>
+            {% elif message.role == 'user' %}
+            <div class="flex gap-4 flex-row-reverse fade-in-up">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-slate/30 to-slate/20 border border-white/10 flex items-center justify-center flex-shrink-0 mt-1 text-white font-bold text-sm">
+                    {{ request.user.first_name.0|upper }}
+                </div>
+                <div class="flex-1 flex flex-col items-end">
+                    <p class="text-xs text-slate mb-2 font-medium">You</p>
+                    <div class="bg-violet/10 border border-violet/20 rounded-2xl rounded-tr-sm p-5 max-w-3xl">
+                        <p class="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">{{ message.content }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+            
+            <!-- Typing indicator -->
+            <div id="typing-indicator" class="hidden flex gap-4">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-violet to-violet-dark flex items-center justify-center flex-shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/></svg>
+                </div>
+                <div class="glass rounded-2xl rounded-tl-sm p-4 flex items-center gap-2">
+                    <div class="w-2 h-2 bg-violet rounded-full dot-1"></div>
+                    <div class="w-2 h-2 bg-violet rounded-full dot-2"></div>
+                    <div class="w-2 h-2 bg-violet rounded-full dot-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Input Area -->
+    <div class="flex-shrink-0 bg-ink-light border-t border-white/5 px-6 py-4" id="input-area">
+        <div class="max-w-4xl mx-auto">
+            <div class="flex gap-3 items-end">
+                <div class="flex-1 relative">
+                    <textarea 
+                        id="message-input"
+                        placeholder="Type your answer here... (Enter to send, Shift+Enter for new line)"
+                        class="form-input resize-none text-sm pr-12 min-h-[52px] max-h-40"
+                        rows="1"
+                        style="overflow-y: auto;"
+                    ></textarea>
+                </div>
+                <button id="send-btn" class="btn-primary h-[52px] px-5 flex items-center gap-2 flex-shrink-0">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                    <span class="hidden sm:inline">Send</span>
+                </button>
+            </div>
+            <p class="text-xs text-slate mt-2 text-center">This is a simulated AI interview. Treat it like a real interview for best results.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+const interviewId = {{ interview.pk }};
+const csrfToken = '{{ csrf_token }}';
+const messagesContainer = document.getElementById('messages-list');
+const chatContainer = document.getElementById('chat-container');
+const input = document.getElementById('message-input');
+const sendBtn = document.getElementById('send-btn');
+const progressBar = document.getElementById('progress-bar');
+const progressText = document.getElementById('progress-text');
+const typingIndicator = document.getElementById('typing-indicator');
+
+function scrollToBottom() {
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function addMessage(role, content) {
+    const div = document.createElement('div');
+    div.className = 'flex gap-4 fade-in-up ' + (role === 'user' ? 'flex-row-reverse' : '');
+    
+    const avatarContent = role === 'ai' 
+        ? `<svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 012-2h7a2 2 0 012 2v4a2 2 0 01-2 2H9l-3 3v-3H4a2 2 0 01-2-2V5z"/></svg>`
+        : `<span class="text-white font-bold text-sm">{{ request.user.first_name.0|upper }}</span>`;
+    
+    const avatarClass = role === 'ai' 
+        ? 'w-10 h-10 rounded-full bg-gradient-to-br from-violet to-violet-dark flex items-center justify-center flex-shrink-0 mt-1 glow-sm'
+        : 'w-10 h-10 rounded-full bg-gradient-to-br from-slate/30 to-slate/20 border border-white/10 flex items-center justify-center flex-shrink-0 mt-1';
+    
+    const msgClass = role === 'ai' 
+        ? 'glass rounded-2xl rounded-tl-sm p-5 max-w-3xl'
+        : 'bg-violet/10 border border-violet/20 rounded-2xl rounded-tr-sm p-5 max-w-3xl';
+    
+    const name = role === 'ai' ? '{{ interview.get_company_name }} Interviewer' : 'You';
+    const nameClass = role === 'ai' ? 'text-xs text-violet-light mb-2 font-medium' : 'text-xs text-slate mb-2 font-medium';
+    const alignClass = role === 'user' ? 'flex-1 flex flex-col items-end' : 'flex-1';
+    
+    div.innerHTML = `
+        <div class="${avatarClass}">${avatarContent}</div>
+        <div class="${alignClass}">
+            <p class="${nameClass}">${name}</p>
+            <div class="${msgClass}">
+                <p class="text-white/90 text-sm leading-relaxed whitespace-pre-wrap">${content.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
+            </div>
+        </div>
+    `;
+    messagesContainer.insertBefore(div, typingIndicator);
+    scrollToBottom();
+}
+
+async function sendMessage() {
+    const message = input.value.trim();
+    if (!message || sendBtn.disabled) return;
+    
+    input.value = '';
+    input.style.height = 'auto';
+    sendBtn.disabled = true;
+    
+    addMessage('user', message);
+    
+    // Show typing indicator
+    typingIndicator.classList.remove('hidden');
+    typingIndicator.classList.add('flex');
+    scrollToBottom();
+    
+    try {
+        const res = await fetch(`/dashboard/interview/${interviewId}/send/`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+            body: JSON.stringify({ message })
+        });
+        const data = await res.json();
+        
+        typingIndicator.classList.add('hidden');
+        typingIndicator.classList.remove('flex');
+        
+        if (data.ai_message) {
+            addMessage('ai', data.ai_message);
+        }
+        
+        if (data.progress !== undefined) {
+            progressBar.style.width = data.progress + '%';
+        }
+        if (data.question_number !== undefined) {
+            progressText.textContent = `Q${data.question_number}/{{ interview.total_questions }}`;
+        }
+        
+        if (data.is_complete && data.redirect_url) {
+            setTimeout(() => {
+                window.location.href = data.redirect_url;
+            }, 3000);
+        }
+    } catch (err) {
+        typingIndicator.classList.add('hidden');
+        typingIndicator.classList.remove('flex');
+        addMessage('ai', 'I apologize for the interruption. Could you please repeat your last response?');
+    }
+    
+    sendBtn.disabled = false;
+    input.focus();
+}
+
+sendBtn.addEventListener('click', sendMessage);
+input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+// Auto-resize textarea
+input.addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+});
+
+scrollToBottom();
+</script>
+{% endblock %}

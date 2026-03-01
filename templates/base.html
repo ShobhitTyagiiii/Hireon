@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Hireon — AI Interview Platform{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sora', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        ink: '#0A0E27',
+                        'ink-light': '#161B3D',
+                        violet: '#6C63FF',
+                        'violet-light': '#8B85FF',
+                        'violet-dark': '#4A43CC',
+                        emerald: '#10B981',
+                        amber: '#F59E0B',
+                        rose: '#EF4444',
+                        mist: '#F0F0FF',
+                        'mist-dark': '#E4E4FF',
+                        slate: '#8892B0',
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'Sora', sans-serif; }
+        
+        .glass {
+            background: rgba(255,255,255,0.04);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .glass-light {
+            background: rgba(255,255,255,0.85);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(108,99,255,0.15);
+        }
+        
+        .glow {
+            box-shadow: 0 0 40px rgba(108,99,255,0.3);
+        }
+        
+        .glow-sm {
+            box-shadow: 0 0 20px rgba(108,99,255,0.2);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #6C63FF, #A78BFA, #60A5FA);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .grid-bg {
+            background-image: 
+                linear-gradient(rgba(108,99,255,0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(108,99,255,0.05) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #6C63FF;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after { width: 100%; }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #6C63FF, #8B85FF);
+            color: white;
+            padding: 0.75rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        .btn-primary:hover::before { left: 100%; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(108,99,255,0.4); }
+        
+        .btn-ghost {
+            background: transparent;
+            color: #6C63FF;
+            padding: 0.75rem 2rem;
+            border-radius: 0.75rem;
+            font-weight: 600;
+            border: 2px solid #6C63FF;
+            transition: all 0.3s ease;
+        }
+        .btn-ghost:hover { background: #6C63FF; color: white; transform: translateY(-2px); }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px rgba(108,99,255,0.15);
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(108,99,255,0.2);
+            border-radius: 0.75rem;
+            color: inherit;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        .form-input:focus {
+            border-color: #6C63FF;
+            box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+            background: rgba(108,99,255,0.06);
+        }
+        
+        .score-ring {
+            transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-up { animation: fadeInUp 0.6s ease forwards; }
+        
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(108,99,255,0.3); }
+            50% { box-shadow: 0 0 40px rgba(108,99,255,0.6); }
+        }
+        .pulse-glow { animation: pulse-glow 2s infinite; }
+        
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+        .dot-1 { animation: typing 1.2s infinite; }
+        .dot-2 { animation: typing 1.2s infinite 0.2s; }
+        .dot-3 { animation: typing 1.2s infinite 0.4s; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0A0E27; }
+        ::-webkit-scrollbar-thumb { background: #6C63FF; border-radius: 3px; }
+        
+        .sidebar-link.active {
+            background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(108,99,255,0.1));
+            border-left: 3px solid #6C63FF;
+            color: #8B85FF;
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}bg-ink text-white{% endblock %} min-h-screen">
+
+{% if messages %}
+<div class="fixed top-4 right-4 z-50 space-y-2" id="toast-container">
+    {% for message in messages %}
+    <div class="glass px-5 py-3 rounded-xl border-l-4 {% if message.tags == 'error' %}border-rose{% elif message.tags == 'success' %}border-emerald{% else %}border-violet{% endif %} text-white text-sm font-medium max-w-sm fade-in-up shadow-xl" 
+         style="animation-delay: {{ forloop.counter0 }}00ms">
+        <div class="flex items-center gap-2">
+            {% if message.tags == 'error' %}
+            <svg class="w-4 h-4 text-rose flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+            {% else %}
+            <svg class="w-4 h-4 text-emerald flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+            {% endif %}
+            {{ message }}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<script>
+setTimeout(() => {
+    const container = document.getElementById('toast-container');
+    if (container) container.style.opacity = '0';
+    setTimeout(() => { if (container) container.remove(); }, 500);
+}, 4000);
+</script>
+{% endif %}
+
+{% block content %}{% endblock %}
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

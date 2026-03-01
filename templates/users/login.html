@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Sign In — Hireon{% endblock %}
+{% block content %}
+<div class="min-h-screen flex grid-bg">
+    <!-- Left Panel -->
+    <div class="hidden lg:flex w-1/2 bg-ink-light relative overflow-hidden flex-col items-center justify-center p-16">
+        <div class="absolute top-1/3 left-1/3 w-80 h-80 bg-violet/10 rounded-full filter blur-3xl"></div>
+        <div class="relative z-10 text-center max-w-md">
+            <a href="{% url 'landing' %}" class="inline-flex items-center gap-3 mb-12">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet to-violet-dark flex items-center justify-center glow">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                </div>
+                <span class="text-2xl font-bold gradient-text">Hireon</span>
+            </a>
+            <h2 class="text-4xl font-black mb-4 leading-tight">Welcome back, <span class="gradient-text">let's practice</span></h2>
+            <p class="text-slate leading-relaxed">Your AI interview coach is ready. Log in to continue your journey to interview mastery.</p>
+            <div class="mt-12 grid grid-cols-3 gap-4">
+                <div class="glass rounded-xl p-4 text-center">
+                    <p class="text-2xl font-black text-violet">50+</p>
+                    <p class="text-xs text-slate mt-1">Companies</p>
+                </div>
+                <div class="glass rounded-xl p-4 text-center">
+                    <p class="text-2xl font-black text-emerald">5</p>
+                    <p class="text-xs text-slate mt-1">Interview Stages</p>
+                </div>
+                <div class="glass rounded-xl p-4 text-center">
+                    <p class="text-2xl font-black text-amber">100%</p>
+                    <p class="text-xs text-slate mt-1">AI-Powered</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Panel - Form -->
+    <div class="w-full lg:w-1/2 flex items-center justify-center p-8">
+        <div class="w-full max-w-md">
+            <div class="lg:hidden flex items-center gap-3 mb-8">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet to-violet-dark flex items-center justify-center">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                </div>
+                <span class="text-xl font-bold gradient-text">Hireon</span>
+            </div>
+
+            <h1 class="text-3xl font-black mb-2">Sign in</h1>
+            <p class="text-slate mb-8">Continue your interview preparation</p>
+
+            <!-- Error Message -->
+            {% if error_message %}
+            <div class="mb-6 glass border border-rose/30 bg-rose/5 rounded-xl px-4 py-3 flex items-center gap-3 text-sm text-rose">
+                <svg class="w-4 h-4 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+                {{ error_message }}
+            </div>
+            {% endif %}
+
+            <form method="post" action="{% url 'login' %}" class="space-y-5">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-white/80">Email Address</label>
+                    <input type="email" name="email" required autofocus
+                        value="{{ request.POST.email }}"
+                        placeholder="you@example.com"
+                        class="form-input w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-violet/50 text-white placeholder-slate">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-white/80">Password</label>
+                    <input type="password" name="password" required
+                        placeholder="Your password"
+                        class="form-input w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-violet/50 text-white placeholder-slate">
+                </div>
+                <button type="submit" class="btn-primary w-full text-center text-base py-4">
+                    Sign In →
+                </button>
+            </form>
+
+            <p class="text-center text-slate mt-6 text-sm">
+                Don't have an account?
+                <a href="{% url 'signup' %}" class="text-violet-light hover:text-white transition-colors font-medium">Sign up free</a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

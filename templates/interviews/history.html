@@ -1,0 +1,86 @@
+{% extends "components/dashboard_layout.html" %}
+{% block title %}Interview History — Hireon{% endblock %}
+{% block dashboard_content %}
+<div class="p-8">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-3xl font-black mb-1">Interview <span class="gradient-text">History</span></h1>
+            <p class="text-slate">All your past interview sessions</p>
+        </div>
+        <a href="{% url 'setup_interview' %}" class="btn-primary flex items-center gap-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+            New Interview
+        </a>
+    </div>
+    
+    {% if interviews %}
+    <div class="space-y-4">
+        {% for interview in interviews %}
+        <div class="glass rounded-2xl p-6 card-hover">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 rounded-xl flex items-center justify-center flex-shrink-0 text-2xl
+                    {% if interview.status == 'completed' %}bg-emerald/10{% elif interview.status == 'in_progress' %}bg-violet/10 pulse-glow{% else %}bg-white/5{% endif %}">
+                    {% if interview.company == 'amazon' %}📦{% elif interview.company == 'google' %}🔍{% elif interview.company == 'microsoft' %}🪟{% elif interview.company == 'meta' %}📱{% elif interview.company == 'apple' %}🍎{% elif interview.company == 'startup' %}🚀{% else %}🏢{% endif %}
+                </div>
+                
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-3 mb-1">
+                        <p class="font-bold text-white">{{ interview.get_company_name }} — {{ interview.job_role }}</p>
+                        <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                            {% if interview.status == 'completed' %}bg-emerald/10 text-emerald
+                            {% elif interview.status == 'in_progress' %}bg-violet/10 text-violet-light
+                            {% elif interview.status == 'abandoned' %}bg-rose/10 text-rose
+                            {% else %}bg-white/5 text-slate{% endif %}">
+                            {{ interview.status|title }}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-4 text-xs text-slate">
+                        <span>{{ interview.get_hiring_stage_display }}</span>
+                        <span>·</span>
+                        <span>{{ interview.get_difficulty_display }}</span>
+                        <span>·</span>
+                        <span>{{ interview.created_at|date:"M d, Y" }}</span>
+                        {% if interview.get_duration != "N/A" %}
+                        <span>·</span>
+                        <span>{{ interview.get_duration }}</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="flex items-center gap-6">
+                    {% if interview.overall_score %}
+                    <div class="text-right">
+                        <p class="text-3xl font-black {% if interview.overall_score >= 70 %}text-emerald{% elif interview.overall_score >= 50 %}text-amber{% else %}text-rose{% endif %}">
+                            {{ interview.overall_score|floatformat:0 }}
+                        </p>
+                        <p class="text-xs text-slate">/ 100</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="flex items-center gap-2">
+                        {% if interview.status == 'completed' %}
+                        <a href="{% url 'interview_report' interview.pk %}" class="btn-primary text-xs px-4 py-2">View Report</a>
+                        <a href="{% url 'download_report_pdf' interview.pk %}" class="text-slate hover:text-white transition-colors" title="Download PDF">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </a>
+                        {% elif interview.status == 'in_progress' %}
+                        <a href="{% url 'interview_room' interview.pk %}" class="btn-primary text-xs px-4 py-2">Continue</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="glass rounded-2xl p-20 text-center">
+        <div class="w-20 h-20 rounded-2xl bg-violet/10 flex items-center justify-center mx-auto mb-6">
+            <svg class="w-10 h-10 text-violet/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        </div>
+        <h3 class="font-bold text-2xl mb-2">No interviews yet</h3>
+        <p class="text-slate mb-8">Start practicing to build your interview history</p>
+        <a href="{% url 'setup_interview' %}" class="btn-primary inline-flex items-center gap-2">Start Your First Interview →</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "components/dashboard_layout.html" %}
+{% block title %}Profile — Hireon{% endblock %}
+{% block dashboard_content %}
+<div class="p-8 max-w-3xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-black mb-1">Your <span class="gradient-text">Profile</span></h1>
+        <p class="text-slate">Keep your profile updated for personalized interview experiences</p>
+    </div>
+    
+    <form method="post" action="{% url 'profile' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        <div class="glass rounded-2xl p-8 mb-6">
+            <!-- Avatar -->
+            <div class="flex items-center gap-6 mb-8 pb-8 border-b border-white/5">
+                <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet to-violet-dark flex items-center justify-center text-white text-3xl font-black glow">
+                    {{ user.first_name.0|upper }}{{ user.last_name.0|upper }}
+                </div>
+                <div>
+                    <p class="text-xl font-bold">{{ user.get_full_name }}</p>
+                    <p class="text-slate text-sm">{{ user.email }}</p>
+                    <div class="flex items-center gap-4 mt-2 text-sm text-slate">
+                        <span>{{ user.get_interview_count }} interviews</span>
+                        <span>·</span>
+                        <span>Avg score: {{ user.get_avg_score }}</span>
+                        <span>·</span>
+                        <span>Member since {{ user.created_at|date:"M Y" }}</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Form Fields -->
+            <div class="space-y-5">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-white/80">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-white/80">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-white/80">Education Level</label>
+                        {{ form.education_level }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium mb-2 text-white/80">Years of Experience</label>
+                        {{ form.years_of_experience }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-white/80">Skills <span class="text-slate font-normal">(comma-separated)</span></label>
+                    {{ form.skills }}
+                    {% if user.get_skills_list %}
+                    <div class="flex flex-wrap gap-2 mt-2">
+                        {% for skill in user.get_skills_list %}
+                        <span class="bg-violet/10 text-violet-light text-xs px-2 py-1 rounded-lg">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-2 text-white/80">Bio</label>
+                    {{ form.bio }}
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-4">
+            <button type="submit" class="btn-primary px-8 py-3">Save Changes</button>
+            <a href="{% url 'dashboard' %}" class="btn-ghost px-8 py-3">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<style>
+select.form-input option { background: #161B3D; color: white; }
+</style>
+{% endblock %}

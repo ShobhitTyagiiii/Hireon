@@ -1,0 +1,205 @@
+{% extends "components/dashboard_layout.html" %}
+{% block title %}Setup Interview — Hireon{% endblock %}
+{% block dashboard_content %}
+<div class="p-8 max-w-4xl mx-auto">
+    <div class="mb-8">
+        <h1 class="text-3xl font-black mb-2">Configure Your <span class="gradient-text">Interview</span></h1>
+        <p class="text-slate">Set up your practice session to match your target opportunity</p>
+    </div>
+    
+    <form method="post" action="{% url 'setup_interview' %}" id="setup-form">
+        {% csrf_token %}
+        
+        <!-- Step 1: Company -->
+        <div class="glass rounded-2xl p-8 mb-6 fade-in-up">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 rounded-full bg-violet text-white text-sm font-bold flex items-center justify-center">1</div>
+                <h2 class="text-xl font-bold">Target Company</h2>
+            </div>
+            
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" id="company-grid">
+                {% for value, label in companies %}
+                <label class="company-card relative cursor-pointer">
+                    <input type="radio" name="company" value="{{ value }}" class="hidden" {% if value == 'amazon' %}checked{% endif %}>
+                    <div class="company-option p-4 rounded-xl border border-white/10 hover:border-violet/50 transition-all text-center text-sm font-medium
+                        {% if value == 'amazon' %}selected-company{% endif %}">
+                        <span class="text-2xl mb-2 block">
+                            {% if value == 'amazon' %}📦{% elif value == 'google' %}🔍{% elif value == 'microsoft' %}🪟{% elif value == 'meta' %}📱{% elif value == 'apple' %}🍎{% elif value == 'netflix' %}🎬{% elif value == 'uber' %}🚗{% elif value == 'infosys' %}💻{% elif value == 'tcs' %}🏢{% elif value == 'wipro' %}🔧{% elif value == 'accenture' %}⚡{% elif value == 'ibm' %}🔵{% elif value == 'startup' %}🚀{% else %}✨{% endif %}
+                        </span>
+                        {{ label }}
+                    </div>
+                </label>
+                {% endfor %}
+            </div>
+            
+            <div id="custom-company-field" class="mt-4 hidden">
+                <label class="block text-sm font-medium mb-2 text-white/80">Company Name</label>
+                <input type="text" name="custom_company" placeholder="Enter company name..." class="form-input max-w-md">
+            </div>
+        </div>
+        
+        <!-- Step 2: Job Role -->
+        <div class="glass rounded-2xl p-8 mb-6 fade-in-up" style="animation-delay: 100ms">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-8 h-8 rounded-full bg-violet text-white text-sm font-bold flex items-center justify-center">2</div>
+                <h2 class="text-xl font-bold">Job Role</h2>
+            </div>
+            
+            <div class="flex flex-wrap gap-2 mb-4">
+                {% for role in "Software Engineer,Data Analyst,Product Manager,Data Scientist,DevOps Engineer,Frontend Developer,Backend Developer,Full Stack Developer,ML Engineer,Business Analyst,HR Manager,Marketing Manager,Sales Executive,Project Manager,QA Engineer"|split:"," %}
+                <button type="button" class="role-chip px-4 py-2 rounded-xl border border-white/10 text-sm text-slate hover:border-violet/50 hover:text-white transition-all" data-role="{{ role }}">
+                    {{ role }}
+                </button>
+                {% endfor %}
+            </div>
+            
+            <input type="text" name="job_role" id="job-role-input" placeholder="Or type your specific role..." class="form-input max-w-md" required>
+        </div>
+        
+        <!-- Step 3: Stage & Difficulty -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+            <div class="glass rounded-2xl p-8 fade-in-up" style="animation-delay: 200ms">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 rounded-full bg-violet text-white text-sm font-bold flex items-center justify-center">3</div>
+                    <h2 class="text-xl font-bold">Interview Stage</h2>
+                </div>
+                <div class="space-y-3">
+                    {% for value, label in stages %}
+                    <label class="block cursor-pointer">
+                        <input type="radio" name="hiring_stage" value="{{ value }}" class="hidden stage-radio" {% if value == 'screening' %}checked{% endif %}>
+                        <div class="stage-option p-4 rounded-xl border border-white/10 hover:border-violet/50 transition-all flex items-center gap-3
+                            {% if value == 'screening' %}border-violet/50 bg-violet/5{% endif %}">
+                            <div class="w-3 h-3 rounded-full border-2 border-violet flex-shrink-0 radio-dot
+                                {% if value == 'screening' %}bg-violet{% endif %}"></div>
+                            <div>
+                                <p class="font-medium text-sm text-white">{{ label }}</p>
+                                <p class="text-xs text-slate">
+                                    {% if value == 'screening' %}Initial qualification check · 8 questions
+                                    {% elif value == 'technical' %}Deep technical assessment · 12 questions
+                                    {% elif value == 'managerial' %}Leadership & strategy · 10 questions
+                                    {% elif value == 'hr' %}Cultural fit & values · 8 questions
+                                    {% elif value == 'behavioral' %}STAR method stories · 10 questions
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="glass rounded-2xl p-8 fade-in-up" style="animation-delay: 300ms">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-8 h-8 rounded-full bg-violet text-white text-sm font-bold flex items-center justify-center">4</div>
+                    <h2 class="text-xl font-bold">Difficulty Level</h2>
+                </div>
+                <div class="space-y-4">
+                    {% for value, label in difficulties %}
+                    <label class="block cursor-pointer">
+                        <input type="radio" name="difficulty" value="{{ value }}" class="hidden difficulty-radio" {% if value == 'intermediate' %}checked{% endif %}>
+                        <div class="difficulty-option p-5 rounded-xl border border-white/10 hover:border-violet/50 transition-all
+                            {% if value == 'intermediate' %}border-violet/50 bg-violet/5{% endif %}">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-3 h-3 rounded-full border-2 border-violet radio-dot
+                                    {% if value == 'intermediate' %}bg-violet{% endif %}"></div>
+                                <p class="font-bold text-sm">{{ label }}</p>
+                                <div class="flex gap-1 ml-auto">
+                                    {% for i in "123"|make_list %}
+                                    <div class="w-4 h-1.5 rounded-full {% if value == 'beginner' and forloop.counter <= 1 %}bg-violet{% elif value == 'intermediate' and forloop.counter <= 2 %}bg-violet{% elif value == 'advanced' %}bg-violet{% else %}bg-white/10{% endif %}"></div>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate pl-6">
+                                {% if value == 'beginner' %}Entry-level questions, basic concepts, straightforward scenarios
+                                {% elif value == 'intermediate' %}Moderate complexity, real-world problems, requires experience
+                                {% elif value == 'advanced' %}Expert-level challenges, complex systems, leadership scenarios
+                                {% endif %}
+                            </p>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+                
+                <!-- Interview Type -->
+                <div class="mt-6 pt-6 border-t border-white/5">
+                    <p class="text-sm font-medium mb-3 text-white/80">Interview Type</p>
+                    <div class="flex gap-3">
+                        <label class="flex-1 cursor-pointer">
+                            <input type="radio" name="interview_type" value="text" class="hidden" checked>
+                            <div class="type-option p-3 rounded-xl border border-violet/50 bg-violet/5 text-center text-sm selected-type">
+                                💬 Text Chat
+                            </div>
+                        </label>
+                        <label class="flex-1 cursor-pointer" title="Coming Soon">
+                            <input type="radio" name="interview_type" value="voice" class="hidden" disabled>
+                            <div class="p-3 rounded-xl border border-white/10 text-center text-sm text-slate/50 cursor-not-allowed">
+                                🎤 Voice <span class="text-xs">(soon)</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Submit -->
+        <div class="text-center fade-in-up" style="animation-delay: 400ms">
+            <button type="submit" class="btn-primary text-lg px-12 py-4 glow inline-flex items-center gap-3">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Start Interview →
+            </button>
+            <p class="text-slate text-sm mt-3">Your AI interviewer will be ready immediately</p>
+        </div>
+    </form>
+</div>
+
+<style>
+.company-option { background: rgba(255,255,255,0.03); }
+.company-option.selected-company { border-color: #6C63FF; background: rgba(108,99,255,0.1); color: #8B85FF; }
+</style>
+
+<script>
+// Company selection
+document.querySelectorAll('.company-card input').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.company-option').forEach(el => el.classList.remove('selected-company'));
+        this.closest('.company-card').querySelector('.company-option').classList.add('selected-company');
+        document.getElementById('custom-company-field').classList.toggle('hidden', this.value !== 'custom');
+    });
+});
+
+// Stage selection
+document.querySelectorAll('.stage-radio').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.stage-option').forEach(el => {
+            el.classList.remove('border-violet/50', 'bg-violet/5');
+            el.querySelector('.radio-dot').classList.remove('bg-violet');
+        });
+        const opt = this.closest('label').querySelector('.stage-option');
+        opt.classList.add('border-violet/50', 'bg-violet/5');
+        opt.querySelector('.radio-dot').classList.add('bg-violet');
+    });
+});
+
+// Difficulty selection
+document.querySelectorAll('.difficulty-radio').forEach(radio => {
+    radio.addEventListener('change', function() {
+        document.querySelectorAll('.difficulty-option').forEach(el => {
+            el.classList.remove('border-violet/50', 'bg-violet/5');
+            el.querySelector('.radio-dot').classList.remove('bg-violet');
+        });
+        const opt = this.closest('label').querySelector('.difficulty-option');
+        opt.classList.add('border-violet/50', 'bg-violet/5');
+        opt.querySelector('.radio-dot').classList.add('bg-violet');
+    });
+});
+
+// Role chips
+document.querySelectorAll('.role-chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+        document.getElementById('job-role-input').value = this.dataset.role;
+        document.querySelectorAll('.role-chip').forEach(c => c.classList.remove('border-violet/50', 'text-violet-light'));
+        this.classList.add('border-violet/50', 'text-violet-light');
+    });
+});
+</script>
+{% endblock %}

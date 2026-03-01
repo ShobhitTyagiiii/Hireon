@@ -1,0 +1,241 @@
+{% extends "components/dashboard_layout.html" %}
+{% block title %}Interview Report — Hireon{% endblock %}
+{% block dashboard_content %}
+<div class="p-8 max-w-5xl mx-auto">
+    <!-- Header -->
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <div class="flex items-center gap-3 mb-2">
+                <a href="{% url 'dashboard' %}" class="text-slate hover:text-white transition-colors">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+                </a>
+                <span class="text-slate text-sm">/</span>
+                <span class="text-sm text-slate">Interview Report</span>
+            </div>
+            <h1 class="text-3xl font-black">Performance <span class="gradient-text">Report</span></h1>
+            <p class="text-slate mt-1">{{ interview.get_company_name }} · {{ interview.job_role }} · {{ interview.completed_at|date:"M d, Y" }}</p>
+        </div>
+        <a href="{% url 'download_report_pdf' interview.pk %}" class="btn-primary flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Download PDF
+        </a>
+    </div>
+    
+    <!-- Score Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+        {% for label, score, color in score_items %}{% endfor %}
+        
+        {% with scores=interview %}
+        <div class="glass rounded-2xl p-5 text-center md:col-span-1 col-span-2 glow">
+            <p class="text-slate text-xs mb-2">Overall Score</p>
+            <div class="relative w-24 h-24 mx-auto mb-2">
+                <svg viewBox="0 0 100 100" class="w-full h-full -rotate-90">
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="8"/>
+                    <circle cx="50" cy="50" r="38" fill="none" 
+                        stroke="{% if interview.overall_score >= 70 %}#10B981{% elif interview.overall_score >= 50 %}#F59E0B{% else %}#EF4444{% endif %}" 
+                        stroke-width="8" stroke-linecap="round"
+                        stroke-dasharray="{{ interview.overall_score|default:0|floatformat:0 }} 1000" 
+                        style="stroke-dasharray: calc({{ interview.overall_score|default:0 }} / 100 * 238.76px) 238.76px"
+                        class="score-ring"/>
+                </svg>
+                <div class="absolute inset-0 flex items-center justify-center">
+                    <span class="text-2xl font-black {% if interview.overall_score >= 70 %}text-emerald{% elif interview.overall_score >= 50 %}text-amber{% else %}text-rose{% endif %}">
+                        {{ interview.overall_score|floatformat:0 }}
+                    </span>
+                </div>
+            </div>
+            <p class="text-xs text-slate">out of 100</p>
+        </div>
+        
+        <div class="glass rounded-2xl p-4 text-center">
+            <p class="text-slate text-xs mb-3">Technical</p>
+            <p class="text-3xl font-black {% if interview.technical_score >= 70 %}text-emerald{% elif interview.technical_score >= 50 %}text-amber{% else %}text-rose{% endif %}">{{ interview.technical_score|floatformat:0|default:"—" }}</p>
+            <div class="mt-2 w-full h-1 bg-white/5 rounded-full"><div class="h-full bg-violet rounded-full" style="width: {{ interview.technical_score|default:0 }}%"></div></div>
+        </div>
+        <div class="glass rounded-2xl p-4 text-center">
+            <p class="text-slate text-xs mb-3">Communication</p>
+            <p class="text-3xl font-black {% if interview.communication_score >= 70 %}text-emerald{% elif interview.communication_score >= 50 %}text-amber{% else %}text-rose{% endif %}">{{ interview.communication_score|floatformat:0|default:"—" }}</p>
+            <div class="mt-2 w-full h-1 bg-white/5 rounded-full"><div class="h-full bg-emerald rounded-full" style="width: {{ interview.communication_score|default:0 }}%"></div></div>
+        </div>
+        <div class="glass rounded-2xl p-4 text-center">
+            <p class="text-slate text-xs mb-3">Problem Solving</p>
+            <p class="text-3xl font-black {% if interview.problem_solving_score >= 70 %}text-emerald{% elif interview.problem_solving_score >= 50 %}text-amber{% else %}text-rose{% endif %}">{{ interview.problem_solving_score|floatformat:0|default:"—" }}</p>
+            <div class="mt-2 w-full h-1 bg-white/5 rounded-full"><div class="h-full bg-amber rounded-full" style="width: {{ interview.problem_solving_score|default:0 }}%"></div></div>
+        </div>
+        <div class="glass rounded-2xl p-4 text-center">
+            <p class="text-slate text-xs mb-3">Confidence</p>
+            <p class="text-3xl font-black {% if interview.confidence_score >= 70 %}text-emerald{% elif interview.confidence_score >= 50 %}text-amber{% else %}text-rose{% endif %}">{{ interview.confidence_score|floatformat:0|default:"—" }}</p>
+            <div class="mt-2 w-full h-1 bg-white/5 rounded-full"><div class="h-full bg-blue-400 rounded-full" style="width: {{ interview.confidence_score|default:0 }}%"></div></div>
+        </div>
+        {% endwith %}
+    </div>
+    
+    <!-- Role Readiness Banner -->
+    {% if interview.role_readiness %}
+    <div class="glass rounded-2xl p-6 mb-8 border
+        {% if interview.role_readiness == 'highly_recommended' %}border-emerald/30 bg-emerald/5
+        {% elif interview.role_readiness == 'interview_ready' %}border-violet/30 bg-violet/5
+        {% elif interview.role_readiness == 'partially_ready' %}border-amber/30 bg-amber/5
+        {% else %}border-rose/30 bg-rose/5{% endif %}">
+        <div class="flex items-center gap-4">
+            <div class="text-4xl">
+                {% if interview.role_readiness == 'highly_recommended' %}🏆
+                {% elif interview.role_readiness == 'interview_ready' %}✅
+                {% elif interview.role_readiness == 'partially_ready' %}📈
+                {% else %}📚{% endif %}
+            </div>
+            <div>
+                <p class="text-sm text-slate mb-1">Role Readiness Assessment</p>
+                <p class="text-2xl font-black
+                    {% if interview.role_readiness == 'highly_recommended' %}text-emerald
+                    {% elif interview.role_readiness == 'interview_ready' %}text-violet-light
+                    {% elif interview.role_readiness == 'partially_ready' %}text-amber
+                    {% else %}text-rose{% endif %}">
+                    {{ interview.get_role_readiness_display }}
+                </p>
+            </div>
+            {% if report.hiring_likelihood %}
+            <div class="ml-auto text-right">
+                <p class="text-xs text-slate mb-1">Hiring Likelihood</p>
+                <p class="text-xl font-bold text-white">{{ report.hiring_likelihood }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% if report.executive_summary %}
+        <p class="text-sm text-white/70 mt-4 leading-relaxed border-t border-white/5 pt-4">{{ report.executive_summary }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    
+    <!-- Strengths & Weaknesses -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald/20 flex items-center justify-center text-emerald text-xs">✓</span>
+                Strengths
+            </h3>
+            {% if strengths %}
+            <ul class="space-y-3">
+                {% for strength in strengths %}
+                <li class="flex items-start gap-3 text-sm">
+                    <div class="w-1.5 h-1.5 rounded-full bg-emerald mt-2 flex-shrink-0"></div>
+                    <span class="text-white/80 leading-relaxed">{{ strength }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-slate text-sm">No specific strengths identified</p>
+            {% endif %}
+        </div>
+        <div class="glass rounded-2xl p-6">
+            <h3 class="font-bold text-lg mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-rose/20 flex items-center justify-center text-rose text-xs">✗</span>
+                Areas to Improve
+            </h3>
+            {% if weaknesses %}
+            <ul class="space-y-3">
+                {% for weakness in weaknesses %}
+                <li class="flex items-start gap-3 text-sm">
+                    <div class="w-1.5 h-1.5 rounded-full bg-rose mt-2 flex-shrink-0"></div>
+                    <span class="text-white/80 leading-relaxed">{{ weakness }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            {% else %}
+            <p class="text-slate text-sm">No specific areas to improve noted</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Company Feedback -->
+    {% if report.company_specific_feedback %}
+    <div class="glass rounded-2xl p-6 mb-8 border border-violet/20">
+        <h3 class="font-bold text-lg mb-3 flex items-center gap-2">
+            <svg class="w-5 h-5 text-violet" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            {{ interview.get_company_name }}-Specific Feedback
+        </h3>
+        <p class="text-white/80 text-sm leading-relaxed">{{ report.company_specific_feedback }}</p>
+    </div>
+    {% endif %}
+    
+    <!-- Recommended Skills -->
+    {% if recommended_skills %}
+    <div class="glass rounded-2xl p-6 mb-8">
+        <h3 class="font-bold text-lg mb-4">Recommended Skills to Develop</h3>
+        <div class="flex flex-wrap gap-3">
+            {% for skill in recommended_skills %}
+            <span class="px-4 py-2 rounded-xl bg-violet/10 border border-violet/20 text-violet-light text-sm font-medium">
+                {{ skill }}
+            </span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Question-by-Question Feedback -->
+    {% if question_feedback %}
+    <div class="glass rounded-2xl p-6 mb-8">
+        <h3 class="font-bold text-lg mb-6">Question-by-Question Feedback</h3>
+        <div class="space-y-4">
+            {% for item in question_feedback %}
+            <div class="border border-white/5 rounded-xl overflow-hidden">
+                <button class="w-full flex items-center justify-between p-5 text-left hover:bg-white/3 transition-all" 
+                        onclick="this.nextElementSibling.classList.toggle('hidden')">
+                    <div class="flex items-center gap-4">
+                        <span class="w-8 h-8 rounded-lg bg-violet/10 flex items-center justify-center text-violet text-sm font-bold flex-shrink-0">
+                            Q{{ item.question_number }}
+                        </span>
+                        <p class="text-sm font-medium text-white/90">{{ item.question|truncatewords:15 }}</p>
+                    </div>
+                    <div class="flex items-center gap-3 flex-shrink-0 ml-4">
+                        <span class="text-lg font-black {% if item.score >= 7 %}text-emerald{% elif item.score >= 5 %}text-amber{% else %}text-rose{% endif %}">
+                            {{ item.score }}/10
+                        </span>
+                        <svg class="w-4 h-4 text-slate" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                    </div>
+                </button>
+                <div class="hidden p-5 pt-0 space-y-4 border-t border-white/5">
+                    <div>
+                        <p class="text-xs text-slate font-medium mb-2 uppercase tracking-wider">Question</p>
+                        <p class="text-sm text-white/80">{{ item.question }}</p>
+                    </div>
+                    {% if item.candidate_answer %}
+                    <div>
+                        <p class="text-xs text-slate font-medium mb-2 uppercase tracking-wider">Your Answer</p>
+                        <p class="text-sm text-white/70 bg-white/3 rounded-lg p-3">{{ item.candidate_answer }}</p>
+                    </div>
+                    {% endif %}
+                    {% if item.ideal_answer %}
+                    <div>
+                        <p class="text-xs text-emerald font-medium mb-2 uppercase tracking-wider">Ideal Answer Includes</p>
+                        <p class="text-sm text-white/70 bg-emerald/5 border border-emerald/10 rounded-lg p-3">{{ item.ideal_answer }}</p>
+                    </div>
+                    {% endif %}
+                    {% if item.feedback %}
+                    <div>
+                        <p class="text-xs text-violet-light font-medium mb-2 uppercase tracking-wider">Feedback</p>
+                        <p class="text-sm text-white/80">{{ item.feedback }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="{% url 'setup_interview' %}" class="btn-primary flex items-center justify-center gap-2">
+            Practice Again
+        </a>
+        <a href="{% url 'download_report_pdf' interview.pk %}" class="btn-ghost flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            Download Report
+        </a>
+        <a href="{% url 'dashboard' %}" class="btn-ghost flex items-center justify-center gap-2">
+            Back to Dashboard
+        </a>
+    </div>
+</div>
+{% endblock %}
