@@ -2,6 +2,7 @@
 {% block title %}Dashboard — Hireon{% endblock %}
 {% block dashboard_content %}
 <div class="p-8">
+
     <!-- Header -->
     <div class="flex items-center justify-between mb-10">
         <div>
@@ -13,7 +14,7 @@
             New Interview
         </a>
     </div>
-    
+
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-10">
         <div class="glass rounded-2xl p-6 card-hover">
@@ -53,10 +54,9 @@
             <p class="text-4xl font-black text-white">{{ user.get_skills_list|length }}</p>
         </div>
     </div>
-    
-    <!-- Score Chart + Profile Section -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-10">
-        <!-- Score Chart -->
+
+    <!-- Score Chart + Profile -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
         <div class="lg:col-span-2 glass rounded-2xl p-6">
             <h3 class="font-bold text-lg mb-6">Score Progress</h3>
             {% if score_data != "[]" %}
@@ -71,7 +71,7 @@
             </div>
             {% endif %}
         </div>
-        
+
         <!-- Profile Card -->
         <div class="glass rounded-2xl p-6">
             <h3 class="font-bold text-lg mb-4">Your Profile</h3>
@@ -110,14 +110,114 @@
             <a href="{% url 'profile' %}" class="mt-4 block text-center text-sm text-violet-light hover:text-white transition-colors">Edit Profile →</a>
         </div>
     </div>
-    
+
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <!-- RESUME UPLOAD CARD                                      -->
+    <!-- ═══════════════════════════════════════════════════════ -->
+    <div class="glass rounded-2xl p-6 mb-6 border border-white/5">
+        <div class="flex items-start justify-between flex-wrap gap-4">
+
+            <!-- Left: icon + info -->
+            <div class="flex items-center gap-4">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-violet/30 to-violet-dark/30 border border-violet/20 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-violet-light" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-lg flex items-center gap-2">
+                        Resume
+                        {% if user.resume %}
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald/15 text-emerald border border-emerald/20 font-medium">✓ Uploaded</span>
+                        {% else %}
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-amber/10 text-amber border border-amber/20 font-medium">Not uploaded</span>
+                        {% endif %}
+                    </h3>
+                    {% if user.resume %}
+                        {% if user.resume_text %}
+                            <p class="text-sm text-slate mt-0.5">AI will ask questions tailored to your resume. <span class="text-emerald">{{ user.resume_text|wordcount }} words extracted.</span></p>
+                        {% else %}
+                            <p class="text-sm text-amber mt-0.5">Resume uploaded but text could not be read. Try a text-based PDF.</p>
+                        {% endif %}
+                    {% else %}
+                        <p class="text-sm text-slate mt-0.5">Upload your resume so the AI asks questions specific to your real experience.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Right: action buttons -->
+            <div class="flex items-center gap-3 flex-wrap">
+                {% if user.resume %}
+                    <!-- Delete -->
+                    <form method="post" action="{% url 'delete_resume' %}" onsubmit="return confirm('Remove your resume?')">
+                        {% csrf_token %}
+                        <button type="submit" class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose/30 text-rose text-xs hover:bg-rose/10 transition-all">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            Remove
+                        </button>
+                    </form>
+                    <!-- Replace -->
+                    <form method="post" action="{% url 'upload_resume' %}" enctype="multipart/form-data" id="resume-replace-form">
+                        {% csrf_token %}
+                        <label class="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-white/10 text-slate text-xs hover:border-violet/40 hover:text-white transition-all cursor-pointer">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            Replace Resume
+                            <input type="file" name="resume" accept=".pdf,.docx,.txt" class="hidden"
+                                onchange="showProgress(); document.getElementById('resume-replace-form').submit()">
+                        </label>
+                    </form>
+                {% else %}
+                    <!-- Upload -->
+                    <form method="post" action="{% url 'upload_resume' %}" enctype="multipart/form-data" id="resume-upload-form">
+                        {% csrf_token %}
+                        <label class="btn-primary flex items-center gap-2 px-5 py-2.5 text-sm cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                            <span id="upload-btn-text">Upload Resume</span>
+                            <input type="file" name="resume" accept=".pdf,.docx,.txt" class="hidden" id="resume-file-input"
+                                onchange="handleResumeSelect(this)">
+                        </label>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Drag & Drop zone (only shown when no resume) -->
+        {% if not user.resume %}
+        <div id="drop-zone"
+            class="mt-5 border-2 border-dashed border-white/10 rounded-xl p-8 text-center transition-all duration-200"
+            ondragover="event.preventDefault(); this.classList.add('border-violet/50','bg-violet/5')"
+            ondragleave="this.classList.remove('border-violet/50','bg-violet/5')"
+            ondrop="handleDrop(event)">
+            <svg class="w-9 h-9 text-slate/30 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/>
+            </svg>
+            <p class="text-sm text-slate">
+                Drag & drop your resume here, or
+                <button type="button" onclick="document.getElementById('resume-file-input').click()"
+                    class="text-violet-light hover:text-white underline underline-offset-2 transition-colors">browse</button>
+            </p>
+            <p class="text-xs text-slate/40 mt-1">PDF, DOCX or TXT &nbsp;·&nbsp; Max 5MB</p>
+        </div>
+        {% endif %}
+
+        <!-- Upload progress (hidden by default) -->
+        <div id="upload-progress" class="hidden mt-4 flex items-center gap-3 text-sm text-violet-light">
+            <svg class="w-4 h-4 animate-spin flex-shrink-0" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            Uploading and parsing resume — this takes a moment...
+        </div>
+    </div>
+    <!-- ═══════════════════════════════════════════════════════ -->
+
     <!-- Recent Interviews -->
     <div class="glass rounded-2xl p-6">
         <div class="flex items-center justify-between mb-6">
             <h3 class="font-bold text-lg">Recent Interviews</h3>
             <a href="{% url 'interview_history' %}" class="text-sm text-violet-light hover:text-white transition-colors">View All →</a>
         </div>
-        
+
         {% if recent_interviews %}
         <div class="space-y-3">
             {% for interview in recent_interviews %}
@@ -139,7 +239,9 @@
                 <div class="flex items-center gap-4">
                     {% if interview.overall_score %}
                     <div class="text-right">
-                        <p class="font-black text-lg {% if interview.overall_score >= 70 %}text-emerald{% elif interview.overall_score >= 50 %}text-amber{% else %}text-rose{% endif %}">{{ interview.overall_score|floatformat:0 }}</p>
+                        <p class="font-black text-lg {% if interview.overall_score >= 70 %}text-emerald{% elif interview.overall_score >= 50 %}text-amber{% else %}text-rose{% endif %}">
+                            {{ interview.overall_score|floatformat:0 }}
+                        </p>
                         <p class="text-xs text-slate">score</p>
                     </div>
                     {% endif %}
@@ -166,8 +268,10 @@
         </div>
         {% endif %}
     </div>
-</div>
 
+</div><!-- /p-8 -->
+
+<!-- Chart.js -->
 {% if score_data != "[]" %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
@@ -202,4 +306,59 @@ if (ctx && scoreData.length) {
 }
 </script>
 {% endif %}
+
+<!-- Resume upload JS -->
+<script>
+function showProgress() {
+    document.getElementById('upload-progress').classList.remove('hidden');
+}
+
+function handleResumeSelect(input) {
+    if (!input.files || !input.files[0]) return;
+    const file = input.files[0];
+    const allowed = ['pdf', 'docx', 'txt'];
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!allowed.includes(ext)) {
+        alert('Please upload a PDF, DOCX, or TXT file.');
+        input.value = '';
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        alert('File is too large. Please upload a resume under 5MB.');
+        input.value = '';
+        return;
+    }
+    document.getElementById('upload-btn-text').textContent = file.name;
+    showProgress();
+    document.getElementById('resume-upload-form').submit();
+}
+
+function handleDrop(event) {
+    event.preventDefault();
+    const zone = document.getElementById('drop-zone');
+    zone.classList.remove('border-violet/50', 'bg-violet/5');
+
+    const file = event.dataTransfer.files[0];
+    if (!file) return;
+
+    const allowed = ['pdf', 'docx', 'txt'];
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (!allowed.includes(ext)) {
+        alert('Please upload a PDF, DOCX, or TXT file.');
+        return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+        alert('File is too large. Please upload a resume under 5MB.');
+        return;
+    }
+
+    // Inject into the hidden file input and submit
+    const input = document.getElementById('resume-file-input');
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    handleResumeSelect(input);
+}
+</script>
+
 {% endblock %}

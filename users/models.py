@@ -22,6 +22,8 @@ class CustomUser(AbstractUser):
     is_admin_user = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    resume = models.FileField(upload_to='resumes/', blank=True, null=True)
+    resume_text = models.TextField(blank=True)
 
     USERNAME_FIELD = 'email'
     REQUIRED_FIELDS = ['username', 'first_name', 'last_name']
